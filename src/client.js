@@ -266,7 +266,8 @@ export default class Client {
     let _options = { ...this.defaults[method] };
     _options = merge.recursive(true, _options, options);
 
-    if (body) {
+    const hasBody = method === 'delete' ? body !== undefined : Boolean(body);
+    if (hasBody) {
       const { body: encodedBody, contentType } = this._encode(
         body,
         _options.headers['Content-Type']
@@ -314,8 +315,11 @@ export default class Client {
     return this.fetch(path, _options);
   }
 
-  delete(path, options) {
-    const _options = options || {};
+  delete(path, bodyOrOptions, ...options) {
+    // Two arguments have always meant delete(path, options).
+    const _options = options.length
+      ? this._buildOptions('delete', bodyOrOptions, options[0])
+      : { ...bodyOrOptions };
     _options.method = 'DELETE';
     return this.fetch(path, _options);
   }
