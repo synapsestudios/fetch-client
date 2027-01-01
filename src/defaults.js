@@ -30,4 +30,9 @@ export const defaults = {
       Accept: 'application/json',
     },
   },
+  delete: {
+    headers: {
+      Accept: 'application/json',
+    },
+  },
 };

@@ -204,6 +204,42 @@ describe('helpers & defaults', () => {
       });
     });
 
+    it('encodes a DELETE body and merges options without mutating the payload', () => {
+      const myClient = new Client({ delete: { headers: { Accept: 'application/json' } } });
+      myClient.fetch = sinon.spy();
+      const body = { ids: [1, 2] };
+
+      myClient.delete('items', body, { method: 'POST', headers: { 'X-Reason': 'duplicate' } });
+
+      const options = myClient.fetch.args[0][1];
+      expect(options.method).to.equal('DELETE');
+      expect(options.body).to.equal('{"ids":[1,2]}');
+      expect(options.headers).to.deep.equal({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-Reason': 'duplicate',
+      });
+      expect(body).to.deep.equal({ ids: [1, 2] });
+    });
+
+    it('preserves a false JSON value as the DELETE body', () => {
+      const myClient = new Client();
+      myClient.fetch = sinon.spy();
+      myClient.delete('items', false, {});
+      expect(myClient.fetch.args[0][1].body).to.equal('false');
+    });
+
+    it('keeps the two-argument DELETE body and options unencoded', () => {
+      const myClient = new Client();
+      myClient.fetch = sinon.spy();
+      myClient.delete('items', { body: 'raw', credentials: 'include' });
+      expect(myClient.fetch.args[0][1]).to.deep.equal({
+        method: 'DELETE',
+        body: 'raw',
+        credentials: 'include',
+      });
+    });
+
     it('calls patch with headers, method, body', () => {
       const myClient = new Client({
         url: 'http://something.com',

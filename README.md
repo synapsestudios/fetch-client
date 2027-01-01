@@ -37,6 +37,12 @@ The client object provides these methods for making requests:
 - put(path, body, options)
 - patch(path, body, options)
 - delete(path, options)
+- delete(path, body, options)
+
+To send an encoded DELETE body, pass all three arguments, for example
+`myClient.delete('items', { ids: [1, 2] }, {})`. Use this form only if the
+server accepts a DELETE payload. With two arguments the second remains
+fetch options, including any already encoded `options.body`.
 
 The get, post, put, patch and delete helper methods are shortcuts that set the HTTP method and also will encode the body appropriately. Your body will be left alone or encoded as json, FormData or URLSearchParams depending on the 'Content-Type' header and the 'encoding' value set in your client's [defaults](#defaults). The options argument is passed directly on to the `fetch` call and is where you set any custom headers and other request options. See <https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch> and <https://github.com/github/fetch> for more information on how to use fetch options.
 
